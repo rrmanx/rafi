@@ -4,7 +4,7 @@
 
   var K = {
     reports: 'sntech.reports', draft: 'sntech.draft', settings: 'sntech.settings',
-    hideHowto: 'sntech.hideHowto'
+    hideHowto: 'sntech.hideHowto', theme: 'sntech.theme', hideTranscript: 'sntech.hideTranscript'
   };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -83,7 +83,8 @@
     week: '',
     view: 'today',
     detailId: null,
-    demo: isDemoMode()
+    demo: isDemoMode(),
+    theme: 'auto'
   };
   if (!Array.isArray(state.reports)) state.reports = [];
   state.week = mondayOf(todayISO());
@@ -112,6 +113,49 @@
       if (note) note.classList.remove('is-visible');
       if (bar) bar.textContent = 'Save report';
     }, 2500);
+  }
+
+  /* ---- Theme: auto -> light -> dark, remembered in sntech.theme ---- */
+  var THEME_ORDER = ['auto', 'light', 'dark'];
+
+  /* ?theme=light|dark|auto lets a screenshot or link force a mode without
+     changing what is stored for the person using the app. */
+  function themeFromQuery() {
+    try {
+      var value = new URLSearchParams(window.location.search).get('theme');
+      return THEME_ORDER.indexOf(value) >= 0 ? value : '';
+    } catch (e) { return ''; }
+  }
+  function storedTheme() {
+    try {
+      var value = localStorage.getItem(K.theme);
+      return THEME_ORDER.indexOf(value) >= 0 ? value : 'auto';
+    } catch (e) { return 'auto'; }
+  }
+  function applyTheme(mode) {
+    state.theme = mode;
+    /* Auto means "follow the OS": no attribute, so the media query wins. */
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    var btn = $('#theme-toggle');
+    if (btn) {
+      var label = 'Theme: ' + mode;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    }
+  }
+  function setTheme(mode, persist) {
+    applyTheme(mode);
+    if (!persist) return;
+    try { localStorage.setItem(K.theme, mode); } catch (e) { /* no storage */ }
+  }
+  function initTheme() {
+    var override = themeFromQuery();
+    setTheme(override || storedTheme(), !override);
+  }
+  function cycleTheme() {
+    var next = THEME_ORDER[(THEME_ORDER.indexOf(state.theme) + 1) % THEME_ORDER.length];
+    setTheme(next, true);
   }
 
   /* ---- How this works strip ---- */
@@ -877,6 +921,167 @@
   var stepState = STEPS.map(function () { return 'pending'; });
   var currentStep = 0;
 
+  /* Finished steps fold into a transcript above the live question. */
+  var STEP_NAMES = {
+    intro: 'Intro',
+    activities: 'Activities',
+    training: 'Training & orientation',
+    projects: 'Projects',
+    'anything-else': 'Business development',
+    'blockers-tomorrow': 'Blockers & tomorrow',
+    review: 'Review & export'
+  };
+  var transcriptHidden = false;
+  try { transcriptHidden = localStorage.getItem(K.hideTranscript) === '1'; } catch (e) { /* no storage */ }
+
+  function stepElement(key) { return $$('.conv-step')[STEPS.indexOf(key)]; }
+  function stepQuestion(key) {
+    var el = stepElement(key);
+    var copy = el && $('.rafi-copy', el);
+    return copy ? clean(copy.textContent) : '';
+  }
+  function joinBits(bits) { return bits.filter(Boolean).join(' · '); }
+
+  /* A short, human answer per step — read from the form so an Edit jump and
+     a fresh pass through the step always show the latest wording. */
+  function stepAnswer(key) {
+    var r = collectForm();
+    if (key === 'intro') {
+      return joinBits([longDate(r.date), r.author, r.role, r.location, r.hours ? r.hours + 'h' : '']);
+    }
+    if (key === 'activities') return r.activities.join(' · ');
+    if (key === 'training') {
+      return r.training.map(function (t) {
+        var detail = [cap(t.type) || 'Training', t.audience, t.duration, t.outcome].filter(Boolean).join(' · ');
+        return (t.topic || 'Training') + (detail ? ' — ' + detail : '');
+      }).join(' · ');
+    }
+    if (key === 'projects') {
+      return r.projects.map(function (p) {
+        return (p.project || p.workDone || 'Project') + (p.status ? ' — ' + p.status : '');
+      }).join(' · ');
+    }
+    if (key === 'anything-else') {
+      var b = r.business || {}, bits = [];
+      if (b.leads && b.leads.length) {
+        bits.push('Leads: ' + b.leads.map(function (l) {
+          return (l.name || 'Lead') + (l.stage ? ' (' + l.stage + ')' : '');
+        }).join(', '));
+      }
+      if (b.meetings) bits.push('Meetings: ' + b.meetings);
+      if (b.proposals) bits.push('Proposals: ' + b.proposals);
+      if (b.planNotes) bits.push('Plan: ' + b.planNotes);
+      return bits.join(' · ');
+    }
+    if (key === 'blockers-tomorrow') {
+      return joinBits([
+        r.blockers ? 'Blockers: ' + r.blockers : '',
+        r.tomorrow ? 'Tomorrow: ' + r.tomorrow : ''
+      ]);
+    }
+    if (key === 'review') {
+      return r.links.length
+        ? 'Reference links: ' + r.links.map(function (l) { return l.title || l.url; }).filter(Boolean).join(', ')
+        : 'Ready to send';
+    }
+    return '';
+  }
+
+  function rafiFaceNode() {
+    var tpl = $('#tpl-rafi');
+    return tpl ? tpl.content.firstElementChild.cloneNode(true) : null;
+  }
+  function transcriptEditButton(key) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-text transcript-edit';
+    btn.setAttribute('data-step', key);
+    btn.setAttribute('aria-label', 'Edit ' + STEP_NAMES[key]);
+    btn.textContent = 'Edit';
+    return btn;
+  }
+  function applyTranscriptState() {
+    var list = $('#transcript');
+    var toggle = $('#transcript-toggle');
+    if (!list) return;
+    list.hidden = transcriptHidden;
+    if (toggle) {
+      toggle.textContent = transcriptHidden ? 'Show transcript' : 'Hide transcript';
+      toggle.setAttribute('aria-expanded', String(!transcriptHidden));
+    }
+  }
+  function renderTranscript() {
+    var list = $('#transcript');
+    var panel = $('#transcript-panel');
+    if (!list || !panel) return;
+    list.innerHTML = '';
+    var count = 0;
+    for (var i = 0; i < currentStep; i += 1) {
+      var outcome = stepState[i];
+      if (outcome !== 'complete' && outcome !== 'skipped') continue;
+      count += 1;
+      var key = STEPS[i];
+      var skipped = outcome === 'skipped';
+
+      var row = document.createElement('div');
+      row.className = 'transcript-row' + (skipped ? ' is-skipped' : '');
+      row.setAttribute('data-step', key);
+
+      var q = document.createElement('div');
+      q.className = 'transcript-q';
+      var avatar = document.createElement('span');
+      avatar.className = 'rafi-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      var face = rafiFaceNode();
+      if (face) avatar.appendChild(face);
+      q.appendChild(avatar);
+
+      if (skipped) {
+        var skippedLine = document.createElement('p');
+        skippedLine.className = 'transcript-skipped';
+        skippedLine.textContent = 'Skipped · ' + STEP_NAMES[key];
+        q.appendChild(skippedLine);
+        q.appendChild(transcriptEditButton(key));
+      } else {
+        var questionLine = document.createElement('p');
+        questionLine.className = 'transcript-q-line';
+        questionLine.textContent = stepQuestion(key);
+        q.appendChild(questionLine);
+      }
+      row.appendChild(q);
+
+      if (!skipped) {
+        var answerWrap = document.createElement('div');
+        answerWrap.className = 'transcript-answer-wrap';
+        var bubble = document.createElement('p');
+        bubble.className = 'transcript-answer';
+        var bubbleText = document.createElement('span');
+        bubbleText.className = 'transcript-answer-text';
+        bubbleText.textContent = stepAnswer(key) || '—';
+        bubble.appendChild(bubbleText);
+        answerWrap.appendChild(bubble);
+        answerWrap.appendChild(transcriptEditButton(key));
+        row.appendChild(answerWrap);
+      }
+      list.appendChild(row);
+    }
+    panel.hidden = count === 0;
+    applyTranscriptState();
+  }
+
+  /* Keep the live question on screen after advancing. */
+  function scrollCurrentStep() {
+    var el = $$('.conv-step')[currentStep];
+    if (!el) return;
+    var reduce = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(function () {
+      try {
+        el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+      } catch (e) { el.scrollIntoView(); }
+    });
+  }
+
   function paintRail() {
     $$('.step-dot').forEach(function (dot, i) {
       dot.classList.toggle('is-complete', stepState[i] === 'complete');
@@ -897,9 +1102,11 @@
     if (date) date.textContent = longDate(isoDate($('#f-date').value) || todayISO());
     if (STEPS[currentStep] === 'review') renderReviewSummary();
     paintRail();
+    renderTranscript();
     if (moveFocus !== false) {
       var head = $('.step-headline', $$('.conv-step')[currentStep]);
       if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
+      scrollCurrentStep();
     }
   }
   function leaveStep(outcome) {
@@ -1202,6 +1409,7 @@
   }
 
   function init() {
+    initTheme();
     var draft = load(K.draft, null);
     fillForm(state.demo ? demoReport() : (draft && typeof draft === 'object' ? draft : withDefaults()));
     fillSettings();
@@ -1324,6 +1532,31 @@
       toast('The How-to guide is back at the top of Today.');
     });
     applyHowtoVisibility();
+
+    /* Theme: auto -> light -> dark, persisted in sntech.theme. */
+    var themeBtn = $('#theme-toggle');
+    if (themeBtn) themeBtn.addEventListener('click', cycleTheme);
+
+    /* Transcript: collapse the history, or jump back to edit a step. */
+    var transcriptToggle = $('#transcript-toggle');
+    if (transcriptToggle) {
+      transcriptToggle.addEventListener('click', function () {
+        transcriptHidden = !transcriptHidden;
+        try {
+          if (transcriptHidden) localStorage.setItem(K.hideTranscript, '1');
+          else localStorage.removeItem(K.hideTranscript);
+        } catch (e) { /* no storage */ }
+        applyTranscriptState();
+      });
+    }
+    var transcript = $('#transcript');
+    if (transcript) {
+      transcript.addEventListener('click', function (e) {
+        var btn = e.target.closest('.transcript-edit');
+        if (!btn) return;
+        goToStep(STEPS.indexOf(btn.dataset.step), 'jump');
+      });
+    }
 
     document.addEventListener('click', function (e) {
       var add = e.target.closest('.add-row');

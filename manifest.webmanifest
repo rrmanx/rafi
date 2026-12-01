@@ -1,7 +1,7 @@
 {
-  "name": "SNTech Daily Report",
-  "short_name": "Daily",
-  "description": "Write, keep and publish the SNTech daily report.",
+  "name": "Rafi — SNTech Daily Report",
+  "short_name": "Rafi",
+  "description": "Your daily report companion. Answer a few questions, then send it to Basecamp or export a branded PDF.",
   "theme_color": "#42B458",
   "background_color": "#FBFAF7",
   "display": "standalone",
@@ -12,19 +12,13 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }

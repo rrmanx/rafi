@@ -213,39 +213,37 @@ h1, h2, p, li, td, th { overflow-wrap: break-word; }
 }
 .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .brand-mark {
-  font-family: var(--mono);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -.04em;
+  flex: 0 0 auto;
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
   line-height: 1;
-  color: var(--ink);
 }
+.brand-mark svg { display: block; width: 28px; height: 28px; }
 .brand-name {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: .10em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   line-height: 1.2;
   color: var(--ink);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.brand-divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--ink-20);
 }
 .header-sub {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 600;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
-}
-.header-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 3px rgba(66, 180, 88, .16);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .header-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .theme-toggle {
@@ -619,15 +617,23 @@ h2 {
   color: var(--ink);
   font-size: 13px;
   line-height: 1.45;
+  overflow: hidden;
+}
+/* Clamp an inner, unpadded box so a stray third line can never paint into
+   the bubble's bottom padding. */
+.transcript-answer-text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
 }
-.transcript.is-expanded .transcript-answer {
+.transcript.is-expanded .transcript-answer,
+.transcript.is-expanded .transcript-answer-text {
   display: block;
   overflow: visible;
+  -webkit-line-clamp: none;
+  line-clamp: none;
 }
 .transcript-edit {
   flex: 0 0 auto;
@@ -642,7 +648,7 @@ h2 {
   font-size: 12px;
   font-style: italic;
 }
-.transcript-row.is-skipped .transcript-edit { color: var(--muted); }
+.transcript-row.is-skipped .transcript-edit { color: var(--muted); margin-left: auto; }
 
 .conv-step {
   animation: stepEnter 200ms var(--ease-out) both;
@@ -1433,8 +1439,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 }
 
 @media (max-width: 429px) {
-  .header-sub { font-size: 13px; gap: 6px; }
-  .header-dot { width: 7px; height: 7px; }
+  .brand { gap: 7px; }
+  .brand-divider { margin: 0; }
 }
 
 /* ---------- Reduced motion: keep fades, drop transforms ---------- */
