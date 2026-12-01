@@ -10,6 +10,16 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Rafi's mark, defined once. Header and every avatar <use> this. -->
+  <svg class="rafi-symbols" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="rafi-mark" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="9" fill="#42B458"></rect>
+      <circle cx="11.5" cy="13" r="2" fill="#FFFFFF"></circle>
+      <circle cx="20.5" cy="13" r="2" fill="#FFFFFF"></circle>
+      <path d="M10.5 19c2.8 3.1 8.2 3.1 11 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
+    </symbol>
+  </svg>
+
   <!-- Margin doodles: inline SVG, decorative, never behind text. -->
   <div class="doodles" aria-hidden="true">
     <svg class="doodle doodle-arrow" viewBox="0 0 120 80" focusable="false">
@@ -33,12 +43,7 @@
     <div class="wrap header-inner">
       <div class="brand" aria-label="Rafi, by SN Technologies">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28" focusable="false" aria-hidden="true">
-            <rect width="32" height="32" rx="9" fill="#42B458"></rect>
-            <circle cx="11.5" cy="13" r="2" fill="#FFFFFF"></circle>
-            <circle cx="20.5" cy="13" r="2" fill="#FFFFFF"></circle>
-            <path d="M10.5 19c2.8 3.1 8.2 3.1 11 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>
-          </svg>
+          <svg class="brand-mark-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg>
         </span><span class="brand-name">Rafi</span><span class="brand-divider" aria-hidden="true"></span><span class="header-sub">Daily report</span>
       </div>
       <div class="header-right">
@@ -129,11 +134,11 @@
             <!-- 1 — Intro -->
             <section class="conv-step" data-step="intro">
               <div class="step-question">
-                <span class="rafi-avatar" aria-hidden="true"></span>
+                <span class="rafi-avatar" aria-hidden="true"><svg class="rafi-avatar-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg></span>
                 <div>
                   <p class="rafi-name">Rafi</p>
                   <h2 class="step-headline">Let's begin</h2>
-                  <p class="rafi-copy">Hi, I'm Rafi. Let's write up <span id="rafi-date">today</span>. Three quick questions and you're done.</p>
+                  <p class="rafi-copy">Hi, I'm Rafi. Let's write up <span id="rafi-date">today</span>. Seven short questions — skip any that don't apply.</p>
                 </div>
               </div>
               <div class="step-fields">
@@ -155,7 +160,7 @@
             <!-- 2 — Activities -->
             <section class="conv-step" data-step="activities" hidden>
               <div class="step-question">
-                <span class="rafi-avatar" aria-hidden="true"></span>
+                <span class="rafi-avatar" aria-hidden="true"><svg class="rafi-avatar-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg></span>
                 <div>
                   <p class="rafi-name">Rafi</p>
                   <h2 class="step-headline">Activities</h2>
@@ -177,7 +182,7 @@
             <!-- 3 — Training -->
             <section class="conv-step" data-step="training" hidden>
               <div class="step-question">
-                <span class="rafi-avatar" aria-hidden="true"></span>
+                <span class="rafi-avatar" aria-hidden="true"><svg class="rafi-avatar-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg></span>
                 <div>
                   <p class="rafi-name">Rafi</p>
                   <h2 class="step-headline">Training &amp; orientation</h2>
@@ -198,7 +203,7 @@
             <!-- 4 — Projects -->
             <section class="conv-step" data-step="projects" hidden>
               <div class="step-question">
-                <span class="rafi-avatar" aria-hidden="true"></span>
+                <span class="rafi-avatar" aria-hidden="true"><svg class="rafi-avatar-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg></span>
                 <div>
                   <p class="rafi-name">Rafi</p>
                   <h2 class="step-headline">Projects</h2>
@@ -220,7 +225,7 @@
             <!-- 5 — Business development -->
             <section class="conv-step" data-step="anything-else" hidden>
               <div class="step-question">
-                <span class="rafi-avatar" aria-hidden="true"></span>
+                <span class="rafi-avatar" aria-hidden="true"><svg class="rafi-avatar-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg></span>
                 <div>
                   <p class="rafi-name">Rafi</p>
                   <h2 class="step-headline">Business development</h2>
@@ -247,7 +252,7 @@
             <!-- 6 — Blockers & tomorrow -->
             <section class="conv-step" data-step="blockers-tomorrow" hidden>
               <div class="step-question">
-                <span class="rafi-avatar" aria-hidden="true"></span>
+                <span class="rafi-avatar" aria-hidden="true"><svg class="rafi-avatar-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg></span>
                 <div>
                   <p class="rafi-name">Rafi</p>
                   <h2 class="step-headline">Blockers &amp; tomorrow</h2>
@@ -270,7 +275,7 @@
             <!-- 7 — Review -->
             <section class="conv-step" data-step="review" hidden>
               <div class="step-question">
-                <span class="rafi-avatar" aria-hidden="true"></span>
+                <span class="rafi-avatar" aria-hidden="true"><svg class="rafi-avatar-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg></span>
                 <div>
                   <p class="rafi-name">Rafi</p>
                   <h2 class="step-headline">Review &amp; export</h2>
@@ -483,17 +488,6 @@
       </div>
       <button type="button" class="remove-row" aria-label="Remove link row">×</button>
     </div>
-  </template>
-
-  <!-- Rafi: a drawn companion, not an assistant. -->
-  <template id="tpl-rafi">
-    <svg class="rafi-face" viewBox="0 0 40 40" width="40" height="40" focusable="false" aria-hidden="true">
-      <circle class="rafi-disc" cx="20" cy="20" r="19"></circle>
-      <path class="rafi-hill" d="M2 30c6-8 11-8 18-3 6-7 12-7 18 1v9H2z"></path>
-      <circle class="rafi-eye" cx="15" cy="17" r="1.6"></circle>
-      <circle class="rafi-eye" cx="25" cy="17" r="1.6"></circle>
-      <path class="rafi-smile" d="M15 24c2.5 2.6 7.5 2.6 10 0"></path>
-    </svg>
   </template>
 
   <script src="app.js"></script>

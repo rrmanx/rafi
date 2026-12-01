@@ -987,9 +987,18 @@
     return '';
   }
 
+  /* The mark is defined once in index.html (#rafi-mark); this builds a <use>
+     reference to it so transcript rows cannot drift from the header. */
   function rafiFaceNode() {
-    var tpl = $('#tpl-rafi');
-    return tpl ? tpl.content.firstElementChild.cloneNode(true) : null;
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'rafi-avatar-svg');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#rafi-mark');
+    svg.appendChild(use);
+    return svg;
   }
   function transcriptEditButton(key) {
     var btn = document.createElement('button');
@@ -1419,13 +1428,6 @@
     renderWeekly();
     moveTabIndicator();
 
-    /* Rafi's portrait is a small drawn SVG, one copy beside each question. */
-    var rafiTpl = $('#tpl-rafi');
-    if (rafiTpl) {
-      $$('.rafi-avatar').forEach(function (host) {
-        host.appendChild(rafiTpl.content.firstElementChild.cloneNode(true));
-      });
-    }
     showStep(0, false);
 
     /* Only focus the first field when there is nothing to resume. */
