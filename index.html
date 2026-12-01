@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#42B458">
+  <title>SNTech Daily Report</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Margin doodles: inline SVG, decorative, never behind text. -->
+  <div class="doodles" aria-hidden="true">
+    <svg class="doodle doodle-arrow" viewBox="0 0 120 80" focusable="false">
+      <path d="M6 64C24 18 48 12 63 36s24 31 48-11" stroke-width="3"></path>
+      <path d="M99 18l17 5-7 16" stroke-width="3"></path>
+    </svg>
+    <svg class="doodle doodle-scribble" viewBox="0 0 100 100" focusable="false">
+      <path d="M52 8c24-2 45 15 43 38-2 24-25 45-49 42C20 85 8 62 13 40 18 19 38 10 52 8z" stroke-width="2.5"></path>
+      <path d="M28 30c14-11 38-8 45 8 8 18-8 35-27 31-17-4-23-22-13-33 9-10 24-7 27 3 3 9-5 17-13 15" stroke-width="2"></path>
+    </svg>
+    <svg class="doodle doodle-star" viewBox="0 0 80 80" focusable="false">
+      <path d="M40 7l8 23 24 1-18 15 6 24-20-13-20 13 6-24L8 31l24-1z" stroke-width="2.5"></path>
+    </svg>
+    <svg class="doodle doodle-wave" viewBox="0 0 160 24" focusable="false">
+      <path d="M3 14q10-12 20 0t20 0 20 0 20 0 20 0 20 0 20 0" stroke-width="2.5"></path>
+    </svg>
+  </div>
+
+  <div class="app">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand" aria-label="SN Technologies">
+        <span class="brand-mark" aria-hidden="true">[S]</span><span class="brand-name">SN TECHNOLOGIES</span>
+      </div>
+      <div class="header-right">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Theme: auto" title="Theme: auto">
+          <span class="theme-glyph" aria-hidden="true"></span>
+        </button>
+        <span class="header-sub"><span class="header-dot" aria-hidden="true"></span>Daily report</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap page">
+    <nav class="tabbar" aria-label="Main sections">
+      <div class="tabbar-inner" role="tablist">
+        <span class="tab-indicator" aria-hidden="true"></span>
+        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="today">Today</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="history">History</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="weekly">Weekly</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="settings">Settings</button>
+      </div>
+    </nav>
+
+    <main class="sheet">
+      <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+
+      <!-- TODAY -->
+      <section id="panel-today" class="panel is-active" role="tabpanel" aria-label="Today">
+        <!-- How this works: three short steps, dismissible, reopenable in Settings. -->
+        <section id="howto" class="howto" aria-labelledby="howto-title">
+          <h2 id="howto-title" class="sr-only">How this works</h2>
+          <button type="button" class="howto-toggle" id="howto-toggle" aria-expanded="false" aria-controls="howto-body">How this works</button>
+          <div class="howto-body" id="howto-body">
+            <div class="howto-step" data-tone="green">
+              <span class="howto-num" aria-hidden="true">1</span>
+              <div>
+                <h3>Add to your desktop</h3>
+                <p>Install it once and it opens like an app. No browser bar, no login.</p>
+                <details class="howto-how">
+                  <summary>How</summary>
+                  <p>Open the hosted URL in Chrome or Safari, then choose “Install app” (Chrome) or “Add to Home Screen” (Safari). It appears as an icon.</p>
+                </details>
+              </div>
+            </div>
+            <div class="howto-step" data-tone="amber">
+              <span class="howto-num" aria-hidden="true">2</span>
+              <div>
+                <h3>Talk with Rafi</h3>
+                <p>Answer a few questions. Skip anything that doesn't apply. Two minutes.</p>
+              </div>
+            </div>
+            <div class="howto-step" data-tone="blue">
+              <span class="howto-num" aria-hidden="true">3</span>
+              <div>
+                <h3>Copy to Basecamp or export</h3>
+                <p>One click copies the report for your project's Message Board, or export a branded PDF.</p>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="howto-dismiss" id="howto-dismiss" aria-label="Dismiss how-to guide" title="Dismiss">×</button>
+        </section>
+
+        <div class="today-grid">
+          <form id="report-form" class="form-col" novalidate>
+            <div class="form-head">
+              <h1>Daily report</h1>
+              <p class="form-intro">Rafi walks you through seven short steps. Your answers save automatically as a <em class="accent">draft</em> on this device.</p>
+            </div>
+
+            <div class="step-rail" aria-label="Report steps">
+              <button type="button" class="step-dot" data-step="intro" aria-label="Intro"></button>
+              <button type="button" class="step-dot" data-step="activities" aria-label="Activities"></button>
+              <button type="button" class="step-dot" data-step="training" aria-label="Training"></button>
+              <button type="button" class="step-dot" data-step="projects" aria-label="Projects"></button>
+              <button type="button" class="step-dot" data-step="anything-else" aria-label="Business development"></button>
+              <button type="button" class="step-dot" data-step="blockers-tomorrow" aria-label="Blockers and tomorrow"></button>
+              <button type="button" class="step-dot" data-step="review" aria-label="Review"></button>
+            </div>
+
+            <!-- Finished steps accumulate here, above the live question. -->
+            <div class="transcript-panel" id="transcript-panel">
+              <div class="transcript-head">
+                <span class="transcript-title">Conversation</span>
+                <button type="button" class="btn-text transcript-toggle" id="transcript-toggle"
+                        aria-expanded="false" aria-controls="transcript">Expand transcript</button>
+              </div>
+              <div class="transcript" id="transcript" aria-live="polite"></div>
+            </div>
+
+            <!-- 1 — Intro -->
+            <section class="conv-step" data-step="intro">
+              <div class="step-question">
+                <span class="rafi-avatar" aria-hidden="true"></span>
+                <div>
+                  <p class="rafi-name">Rafi</p>
+                  <h2 class="step-headline">Let's begin</h2>
+                  <p class="rafi-copy">Hi, I'm Rafi. Let's write up <span id="rafi-date">today</span>. Three quick questions and you're done.</p>
+                </div>
+              </div>
+              <div class="step-fields">
+                <div class="field-grid">
+                  <label class="field"><span>Date</span><input type="date" id="f-date" required></label>
+                  <label class="field"><span>Author</span><input type="text" id="f-author" autocomplete="name" required></label>
+                  <label class="field"><span>Role</span><input type="text" id="f-role"></label>
+                  <label class="field"><span>Location</span><input type="text" id="f-location"></label>
+                  <label class="field"><span>Hours</span><input type="text" id="f-hours" inputmode="decimal" placeholder="8"></label>
+                </div>
+              </div>
+              <div class="step-footer">
+                <button type="button" class="btn btn-text step-back">Back</button>
+                <button type="button" class="btn btn-quiet step-skip">Skip</button>
+                <button type="button" class="btn btn-primary step-next">Next</button>
+              </div>
+            </section>
+
+            <!-- 2 — Activities -->
+            <section class="conv-step" data-step="activities" hidden>
+              <div class="step-question">
+                <span class="rafi-avatar" aria-hidden="true"></span>
+                <div>
+                  <p class="rafi-name">Rafi</p>
+                  <h2 class="step-headline">Activities</h2>
+                  <p class="rafi-copy">What did you get done today, Abdulrahman? One line each is perfect.</p>
+                </div>
+              </div>
+              <div class="step-fields">
+                <p class="hint">What I did today.</p>
+                <div id="activities-list" class="repeat-list" data-template="tpl-activity"></div>
+                <button type="button" class="btn-text add-row" data-target="activities-list">+ Add activity</button>
+              </div>
+              <div class="step-footer">
+                <button type="button" class="btn btn-text step-back">Back</button>
+                <button type="button" class="btn btn-quiet step-skip">Skip</button>
+                <button type="button" class="btn btn-primary step-next">Next</button>
+              </div>
+            </section>
+
+            <!-- 3 — Training -->
+            <section class="conv-step" data-step="training" hidden>
+              <div class="step-question">
+                <span class="rafi-avatar" aria-hidden="true"></span>
+                <div>
+                  <p class="rafi-name">Rafi</p>
+                  <h2 class="step-headline">Training &amp; orientation</h2>
+                  <p class="rafi-copy">Did you teach anyone something, or learn something yourself? Skip if not.</p>
+                </div>
+              </div>
+              <div class="step-fields">
+                <div id="training-list" class="repeat-list" data-template="tpl-training"></div>
+                <button type="button" class="btn-text add-row" data-target="training-list">+ Add training</button>
+              </div>
+              <div class="step-footer">
+                <button type="button" class="btn btn-text step-back">Back</button>
+                <button type="button" class="btn btn-quiet step-skip">Skip</button>
+                <button type="button" class="btn btn-primary step-next">Next</button>
+              </div>
+            </section>
+
+            <!-- 4 — Projects -->
+            <section class="conv-step" data-step="projects" hidden>
+              <div class="step-question">
+                <span class="rafi-avatar" aria-hidden="true"></span>
+                <div>
+                  <p class="rafi-name">Rafi</p>
+                  <h2 class="step-headline">Projects</h2>
+                  <p class="rafi-copy">What are you working on, and how is each project doing?</p>
+                </div>
+              </div>
+              <div class="step-fields">
+                <p class="hint">Projects I'm working on.</p>
+                <div id="projects-list" class="repeat-list" data-template="tpl-project"></div>
+                <button type="button" class="btn-text add-row" data-target="projects-list">+ Add project</button>
+              </div>
+              <div class="step-footer">
+                <button type="button" class="btn btn-text step-back">Back</button>
+                <button type="button" class="btn btn-quiet step-skip">Skip</button>
+                <button type="button" class="btn btn-primary step-next">Next</button>
+              </div>
+            </section>
+
+            <!-- 5 — Business development -->
+            <section class="conv-step" data-step="anything-else" hidden>
+              <div class="step-question">
+                <span class="rafi-avatar" aria-hidden="true"></span>
+                <div>
+                  <p class="rafi-name">Rafi</p>
+                  <h2 class="step-headline">Business development</h2>
+                  <p class="rafi-copy">Any business development today? Skip if not.</p>
+                </div>
+              </div>
+              <div class="step-fields">
+                <p class="hint">Leads.</p>
+                <div id="leads-list" class="repeat-list" data-template="tpl-lead"></div>
+                <button type="button" class="btn-text add-row" data-target="leads-list">+ Add lead</button>
+                <div class="field-grid">
+                  <label class="field"><span>Meetings</span><textarea id="f-meetings" rows="3"></textarea></label>
+                  <label class="field"><span>Proposals</span><textarea id="f-proposals" rows="3"></textarea></label>
+                </div>
+                <label class="field field-block"><span>Plan notes</span><textarea id="f-plan-notes" rows="3"></textarea></label>
+              </div>
+              <div class="step-footer">
+                <button type="button" class="btn btn-text step-back">Back</button>
+                <button type="button" class="btn btn-quiet step-skip">Skip</button>
+                <button type="button" class="btn btn-primary step-next">Next</button>
+              </div>
+            </section>
+
+            <!-- 6 — Blockers & tomorrow -->
+            <section class="conv-step" data-step="blockers-tomorrow" hidden>
+              <div class="step-question">
+                <span class="rafi-avatar" aria-hidden="true"></span>
+                <div>
+                  <p class="rafi-name">Rafi</p>
+                  <h2 class="step-headline">Blockers &amp; tomorrow</h2>
+                  <p class="rafi-copy">Anything blocking you? And what's next tomorrow?</p>
+                </div>
+              </div>
+              <div class="step-fields">
+                <div class="field-grid">
+                  <label class="field"><span>Blockers &amp; support needed</span><textarea id="f-blockers" rows="3" placeholder="Anything you need help with"></textarea></label>
+                  <label class="field"><span>Tomorrow</span><textarea id="f-tomorrow" rows="3" placeholder="What comes next"></textarea></label>
+                </div>
+              </div>
+              <div class="step-footer">
+                <button type="button" class="btn btn-text step-back">Back</button>
+                <button type="button" class="btn btn-quiet step-skip">Skip</button>
+                <button type="button" class="btn btn-primary step-next">Next</button>
+              </div>
+            </section>
+
+            <!-- 7 — Review -->
+            <section class="conv-step" data-step="review" hidden>
+              <div class="step-question">
+                <span class="rafi-avatar" aria-hidden="true"></span>
+                <div>
+                  <p class="rafi-name">Rafi</p>
+                  <h2 class="step-headline">Review &amp; export</h2>
+                  <p class="rafi-copy">That's everything. Have a look, then send it to Basecamp.</p>
+                </div>
+              </div>
+              <div class="step-fields">
+                <div class="ref-links">
+                  <h3 class="subhead">Reference links</h3>
+                  <p class="hint">Optional. A title and a URL, shown under LINKS in the report.</p>
+                  <div id="links-list" class="repeat-list" data-template="tpl-link"></div>
+                  <button type="button" class="btn-text add-row" data-target="links-list">+ Add link</button>
+                </div>
+                <div id="review-summary" class="preview-body printable"></div>
+                <div class="form-actions">
+                  <div class="actions-row">
+                    <button type="submit" class="btn btn-primary" id="save-btn" aria-disabled="true">Save report</button>
+                    <button type="button" class="btn btn-ghost" id="preview-open"
+                            aria-controls="preview-col" aria-expanded="false">Preview</button>
+                    <button type="button" class="btn btn-text" id="html-btn">Download HTML</button>
+                    <button type="button" class="btn btn-text" id="md-btn">Download .md</button>
+                    <button type="button" class="btn btn-text btn-danger" id="clear-btn">Clear form</button>
+                  </div>
+                  <p class="save-note" id="save-note" role="status" aria-live="polite"></p>
+                  <p class="save-warning" id="save-warning" role="alert" hidden><span id="save-warning-text"></span> <button type="button" class="btn-text" id="save-warning-history">Open History</button></p>
+                </div>
+              </div>
+              <div class="step-footer">
+                <button type="button" class="btn btn-text step-back">Back</button>
+                <button type="button" class="btn btn-quiet step-skip">Skip</button>
+                <button type="button" class="btn btn-primary step-next">Next</button>
+              </div>
+            </section>
+
+            <!-- Persistent bottom bar: every step -->
+            <div class="conv-bar">
+              <button type="button" class="btn btn-ghost" id="draft-btn">Save draft</button>
+              <button type="button" class="btn btn-ghost" id="copy-btn">Copy for Basecamp</button>
+              <button type="button" class="btn btn-quiet" id="pdf-btn">Export PDF</button>
+            </div>
+          </form>
+
+          <aside class="preview-col" id="preview-col" aria-label="Live report preview">
+            <div class="preview-head">
+              <span class="preview-label">Basecamp preview</span>
+              <button type="button" class="btn btn-quiet preview-close-btn" id="preview-close" aria-label="Close preview">Close</button>
+            </div>
+            <div class="preview-paper">
+              <div id="preview-html" class="preview-body printable"></div>
+              <p class="preview-note">Copy for Basecamp sends this as rich text.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="sheet-scrim" id="preview-scrim" aria-hidden="true"></div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="panel-history" class="panel" role="tabpanel" aria-label="History" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>History</h1>
+            <p class="hint">Every saved report, newest first.</p>
+          </div>
+          <div class="panel-tools">
+            <button type="button" class="btn btn-ghost" id="export-all">Export all</button>
+            <button type="button" class="btn btn-ghost" id="import-all">Import JSON</button>
+          </div>
+        </div>
+        <label class="field search-field"><span>Search</span><input type="search" id="history-search" placeholder="Search all report text"></label>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Date</th><th>Author</th><th>Projects</th><th>Training</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+        <div id="detail-view" class="detail-view printable" hidden></div>
+      </section>
+
+      <!-- WEEKLY -->
+      <section id="panel-weekly" class="panel" role="tabpanel" aria-label="Weekly" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>Weekly</h1>
+            <p class="hint">Monday to Sunday, merged from saved reports.</p>
+          </div>
+          <div class="panel-tools">
+            <label class="field inline-field"><span>Week of</span><input type="date" id="week-date"></label>
+            <button type="button" class="btn btn-primary" id="copy-week">Copy weekly summary</button>
+          </div>
+        </div>
+        <div id="weekly-summary" class="weekly-summary printable"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="panel-settings" class="panel" role="tabpanel" aria-label="Settings" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>Settings</h1>
+            <p class="hint">Defaults for new reports, plus optional Basecamp publishing.</p>
+          </div>
+        </div>
+        <form id="settings-form">
+          <section class="form-section">
+            <h2>Defaults</h2>
+            <div class="field-grid">
+              <label class="field"><span>Author name</span><input type="text" id="s-author"></label>
+              <label class="field"><span>Role</span><input type="text" id="s-role"></label>
+              <label class="field"><span>Location</span><input type="text" id="s-location"></label>
+            </div>
+            <div class="inline-actions">
+              <button type="submit" class="btn btn-primary">Save defaults</button>
+            </div>
+          </section>
+        </form>
+        <section class="form-section">
+          <h2>Basecamp</h2>
+          <p class="hint">Stored only in this browser. The OAuth token is sensitive — do not share this browser profile.</p>
+          <div class="field-grid">
+            <label class="field"><span>Account ID</span><input type="text" id="s-account" inputmode="numeric" placeholder="1234567"></label>
+            <label class="field"><span>Project / bucket ID</span><input type="text" id="s-project" inputmode="numeric" placeholder="1234567890"></label>
+            <label class="field"><span>Message board ID</span><input type="text" id="s-board" inputmode="numeric" placeholder="1234567890"></label>
+            <label class="field"><span>OAuth token (sensitive)</span><input type="password" id="s-token" autocomplete="off" placeholder="Bearer token"></label>
+          </div>
+          <div class="inline-actions">
+            <button type="button" class="btn btn-ghost" id="test-basecamp">Test Basecamp connection</button>
+            <span id="basecamp-result" class="hint" aria-live="polite"></span>
+          </div>
+        </section>
+        <section class="form-section">
+          <h2>Help</h2>
+          <p class="hint">The three-step guide at the top of Today can be shown again.</p>
+          <div class="inline-actions">
+            <button type="button" class="btn btn-ghost" id="show-howto">Show how this works</button>
+          </div>
+          <p class="hint demo-hint">Want to see the PDF with realistic content? <a class="demo-link" href="?demo=1">See a sample</a></p>
+        </section>
+        <section class="form-section">
+          <h2>Data</h2>
+          <div class="inline-actions">
+            <button type="button" class="btn btn-ghost" id="settings-export">Export all data</button>
+            <button type="button" class="btn btn-ghost" id="settings-import">Import all data</button>
+            <button type="button" class="btn btn-text btn-danger" id="delete-all">Delete all data</button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer"><div class="wrap">SN Technologies · Daily report · Stored locally on this device</div></footer>
+  </div>
+
+  <!-- Print-only corporate document. Built by app.js from the report state. -->
+  <div id="print-doc" class="print-doc pdf-doc" aria-hidden="true"></div>
+
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <template id="tpl-activity">
+    <div class="repeat-row">
+      <div class="row-fields">
+        <input type="text" class="activity-input" aria-label="Activity or document" placeholder="Short line">
+      </div>
+      <button type="button" class="remove-row" aria-label="Remove row">×</button>
+    </div>
+  </template>
+
+  <template id="tpl-training">
+    <div class="repeat-row row-grid cols-5">
+      <div class="row-fields">
+        <input type="text" class="t-topic" aria-label="Training topic" placeholder="Topic">
+        <select class="t-type" aria-label="Training type"><option value="training">Training</option><option value="orientation">Orientation</option><option value="self-study">Self-study</option></select>
+        <input type="text" class="t-audience" aria-label="Audience" placeholder="Audience">
+        <input type="text" class="t-duration" aria-label="Duration" placeholder="Duration">
+        <input type="text" class="t-outcome" aria-label="Outcome" placeholder="Outcome">
+      </div>
+      <button type="button" class="remove-row" aria-label="Remove training row">×</button>
+    </div>
+  </template>
+
+  <template id="tpl-project">
+    <div class="repeat-row row-grid cols-5">
+      <div class="row-fields">
+        <input type="text" class="p-project" aria-label="Project" placeholder="Project name">
+        <input type="text" class="p-work" aria-label="Work done" placeholder="Work done">
+        <select class="p-status" aria-label="Project status"><option>On track</option><option>At risk</option><option>Blocked</option><option>Done</option></select>
+        <input type="text" class="p-next" aria-label="Next step" placeholder="Next step">
+        <input type="text" class="p-blocker" aria-label="Blocker" placeholder="Blocker">
+      </div>
+      <button type="button" class="remove-row" aria-label="Remove project row">×</button>
+    </div>
+  </template>
+
+  <template id="tpl-lead">
+    <div class="repeat-row row-grid cols-3">
+      <div class="row-fields">
+        <input type="text" class="l-name" aria-label="Lead name" placeholder="Name / company">
+        <input type="text" class="l-stage" aria-label="Lead stage" placeholder="Stage">
+        <input type="text" class="l-next" aria-label="Next action" placeholder="Next action">
+      </div>
+      <button type="button" class="remove-row" aria-label="Remove lead row">×</button>
+    </div>
+  </template>
+
+  <template id="tpl-link">
+    <div class="repeat-row row-grid cols-2">
+      <div class="row-fields">
+        <input type="text" class="k-title" aria-label="Link title" placeholder="Title">
+        <input type="text" class="k-url" aria-label="Link URL" inputmode="url" placeholder="https://sn-tec.com">
+      </div>
+      <button type="button" class="remove-row" aria-label="Remove link row">×</button>
+    </div>
+  </template>
+
+  <!-- Rafi: a drawn companion, not an assistant. -->
+  <template id="tpl-rafi">
+    <svg class="rafi-face" viewBox="0 0 40 40" width="40" height="40" focusable="false" aria-hidden="true">
+      <circle class="rafi-disc" cx="20" cy="20" r="19"></circle>
+      <path class="rafi-hill" d="M2 30c6-8 11-8 18-3 6-7 12-7 18 1v9H2z"></path>
+      <circle class="rafi-eye" cx="15" cy="17" r="1.6"></circle>
+      <circle class="rafi-eye" cx="25" cy="17" r="1.6"></circle>
+      <path class="rafi-smile" d="M15 24c2.5 2.6 7.5 2.6 10 0"></path>
+    </svg>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
