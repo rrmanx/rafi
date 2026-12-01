@@ -1,10 +1,11 @@
-/* SNTech Daily Report — vanilla JS, no dependencies, works from file://. */
+/* Rafi — daily report companion. Vanilla JS, no dependencies, works from file://. */
 (function () {
   'use strict';
 
   var K = {
     reports: 'sntech.reports', draft: 'sntech.draft', settings: 'sntech.settings',
-    hideHowto: 'sntech.hideHowto', theme: 'sntech.theme', hideTranscript: 'sntech.hideTranscript'
+    hideHowto: 'sntech.hideHowto', theme: 'sntech.theme', hideTranscript: 'sntech.hideTranscript',
+    company: 'rafi.company'
   };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -70,6 +71,10 @@
   }
   function defaultSettings() { return { author: '', role: '', location: '', account: '', project: '', board: '', token: '' }; }
 
+  /* Optional print branding. Kept under its own key so a fresh browser gets a
+     clean, generic Rafi PDF until someone fills these in Settings. */
+  function defaultCompany() { return { name: '', registration: '', footer: '' }; }
+
   /* ?demo=1 fills the draft with a realistic sample for judging the PDF. It is
      view-only: no demo data is ever written to storage. */
   function isDemoMode() {
@@ -80,6 +85,7 @@
   var state = {
     reports: loadReports(),
     settings: Object.assign(defaultSettings(), load(K.settings, {})),
+    company: Object.assign(defaultCompany(), load(K.company, {}) || {}),
     week: '',
     view: 'today',
     detailId: null,
@@ -394,7 +400,7 @@
     r.location = 'Riyadh, Saudi Arabia';
     r.hours = '8.5';
     r.activities = [
-      'Prepared the SN Technologies capability statement for the Al-Rajhi tender submission.',
+      'Prepared the capability statement for the Al-Rajhi tender submission.',
       'Reviewed the client pipeline with Rafi and prioritised three follow-ups for the week.',
       'Coordinated the dashboard UI handover with the delivery team and recorded open questions.'
     ];
@@ -427,7 +433,7 @@
     r.blockers = 'Need confirmation of the API credentials before dashboard work can resume.';
     r.tomorrow = 'Chase the tender clarification response and send the delivery plan to Al-Rajhi Group.';
     r.links = [
-      { title: 'SN Technologies', url: 'https://sn-tec.com' },
+      { title: 'Project brief', url: 'https://example.com/project-brief' },
       { title: 'Tender clarification portal', url: 'https://tenders.sa.gov.sa/tender/2026-0417' }
     ];
     return r;
@@ -732,6 +738,56 @@
     }).join('') + '</ul>';
   }
 
+  /* Neutral round Rafi mark used in the PDF masthead. Inline so the standalone
+     HTML export and the printed document do not depend on the page's <symbol>. */
+  var RAFI_PDF_MARK = '<svg class="pdf-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">' +
+    '<circle cx="16" cy="16" r="16" fill="#42B458"></circle>' +
+    '<circle cx="11.6" cy="13.4" r="2" fill="#FFFFFF"></circle>' +
+    '<circle cx="20.4" cy="13.4" r="2" fill="#FFFFFF"></circle>' +
+    '<path d="M10.6 19.2c2.9 3.1 7.9 3.1 10.8 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"></path>' +
+    '</svg>';
+
+  function pdfCompanyName() { return clean((state.company && state.company.name) || ''); }
+
+  /* Footer left is the registration line, falling back to the footer note. */
+  function pdfFooterLeft() {
+    var c = state.company || {};
+    return clean(c.registration) || clean(c.footer) || '';
+  }
+
+  /* CSS string literal with quotes, backslashes, newlines and angle brackets
+     escaped so user-entered branding can never close the <style> block. */
+  function pdfCssString(value) {
+    return '"' + String(value)
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\r?\n/g, '\\A ')
+      .replace(/</g, '\\3C ')
+      .replace(/>/g, '\\3E ') + '"';
+  }
+
+  /* Page numbers live in @page margin boxes. The left box is generated from the
+     optional company settings; nothing company-specific is hardcoded. */
+  function pdfPageCss() {
+    var font = '-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif';
+    return '@page{size:A4;margin:20mm;' +
+      '@bottom-left{content:' + pdfCssString(pdfFooterLeft()) + ';font-family:' + font +
+      ';font-size:7.5pt;color:#6B7488;vertical-align:top;padding-top:2mm}' +
+      '@bottom-right{content:"Page " counter(page) " of " counter(pages);font-family:' + font +
+      ';font-size:7.5pt;color:#6B7488;vertical-align:top;padding-top:2mm}}';
+  }
+
+  /* Applied to the live app so window.print() uses the current branding. */
+  function updatePdfPageStyle() {
+    var el = document.getElementById('pdf-page-style');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = 'pdf-page-style';
+      document.head.appendChild(el);
+    }
+    el.textContent = pdfPageCss();
+  }
+
   /* Builds exactly the document that prints. Empty sections are omitted. */
   function printDocBody(r) {
     r = r || blankReport();
@@ -744,9 +800,10 @@
     var links = reportLinks(r);
 
     var out = [];
+    var companyName = pdfCompanyName();
     out.push('<header class="pdf-masthead">' +
-      '<div class="pdf-masthead-brand"><span class="pdf-bracket">[S]</span>' +
-      '<span class="pdf-company">SN TECHNOLOGIES</span></div>' +
+      '<div class="pdf-masthead-brand">' + RAFI_PDF_MARK +
+      '<span class="pdf-company">' + esc(companyName || 'RAFI') + '</span></div>' +
       '<span class="pdf-kicker">DAILY REPORT</span></header>');
     out.push('<div class="pdf-title"><h1>' + esc(longDate(date)) + '</h1>' +
       '<p class="pdf-meta">' + linkify(printIdentityLine(r)) + '</p>' +
@@ -853,7 +910,8 @@
     '.pdf-doc{color:#1A2030;font-size:10pt;line-height:1.6}',
     '.pdf-masthead{display:flex;align-items:center;justify-content:space-between;gap:8mm;height:16mm;border-bottom:1px solid #F1F2F7;break-inside:avoid;page-break-inside:avoid}',
     '.pdf-masthead-brand{display:flex;align-items:center;gap:2.5mm;min-width:0}',
-    '.pdf-bracket,.pdf-company{color:#1D2A4D;font-size:9.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;white-space:nowrap}',
+    '.pdf-mark{flex:0 0 auto;display:block;width:4.5mm;height:4.5mm}',
+    '.pdf-company{color:#1D2A4D;font-size:9.5pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;white-space:nowrap}',
     '.pdf-kicker{color:#6B7488;font-size:8pt;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1.2;white-space:nowrap}',
     '.pdf-title{padding:9mm 0 7mm;break-inside:avoid;page-break-inside:avoid}',
     '.pdf-title h1{margin:0 0 2.5mm;color:#1D2A4D;font-size:22pt;font-weight:600;line-height:1.15;letter-spacing:-.01em}',
@@ -891,9 +949,6 @@
     '.pdf-status-blocked .pdf-dot{background:#E0533D}',
     '.pdf-status-done .pdf-dot{background:#8B95A6}',
     '.pdf-footer-rule{display:none}',
-    '@page{size:A4;margin:20mm;' +
-      '@bottom-left{content:"SN Technologies · C.R. 2052100929 · VAT 3108809572 00003";font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:7.5pt;color:#6B7488;vertical-align:top;padding-top:2mm}' +
-      '@bottom-right{content:"Page " counter(page) " of " counter(pages);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:7.5pt;color:#6B7488;vertical-align:top;padding-top:2mm}}',
     '@media print{body{background:#FFFFFF}.print-doc{width:auto;max-width:none;min-height:0;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pdf-footer-rule{display:block;position:fixed;left:0;right:0;bottom:0;height:1px;background:#F1F2F7}.pdf-section,.pdf-table tr,.pdf-list li{break-inside:avoid;page-break-inside:avoid}}'
   ].join('\n');
 
@@ -902,7 +957,7 @@
     return '<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<title>Daily report — ' + esc(longDate(date)) + '</title>\n' +
-      '<style>\n' + PDF_STANDALONE_CSS + '\n</style>\n</head>\n<body>\n' +
+      '<style>\n' + PDF_STANDALONE_CSS + '\n' + pdfPageCss() + '\n</style>\n</head>\n<body>\n' +
       '<div class="print-doc">' + printDocBody(r) + '</div>\n</body>\n</html>\n';
   }
 
@@ -1175,9 +1230,9 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
   function exportData() {
-    download('sntech-reports-' + todayISO() + '.json', JSON.stringify({
-      app: 'SNTech Daily Report', version: 1, exportedAt: new Date().toISOString(),
-      reports: state.reports, settings: state.settings
+    download('rafi-reports-' + todayISO() + '.json', JSON.stringify({
+      app: 'Rafi — Daily Report', version: 1, exportedAt: new Date().toISOString(),
+      reports: state.reports, settings: state.settings, company: state.company
     }, null, 2), 'application/json;charset=utf-8');
     toast('Export downloaded.');
   }
@@ -1197,11 +1252,17 @@
           fillSettings();
           store(K.settings, state.settings);
         }
+        if (!Array.isArray(data) && data.company) {
+          state.company = Object.assign(defaultCompany(), data.company);
+          fillSettings();
+          store(K.company, state.company);
+          updatePdfPageStyle();
+        }
         store(K.reports, state.reports);
         renderHistory();
         renderWeekly();
         toast('Imported ' + reports.length + ' report(s).');
-      } catch (e) { toast('Import failed: not a valid SNTech JSON export.'); }
+      } catch (e) { toast('Import failed: not a valid Rafi JSON export.'); }
     };
     reader.readAsText(file);
   }
@@ -1364,12 +1425,24 @@
     ['author', 'role', 'location', 'account', 'project', 'board', 'token'].forEach(function (key) {
       $('#s-' + key).value = state.settings[key] || '';
     });
+    var c = state.company || {};
+    $('#s-company-name').value = c.name || '';
+    $('#s-company-registration').value = c.registration || '';
+    $('#s-company-footer').value = c.footer || '';
   }
   function persistSettings() {
     ['author', 'role', 'location', 'account', 'project', 'board', 'token'].forEach(function (key) {
       state.settings[key] = clean($('#s-' + key).value);
     });
     store(K.settings, state.settings);
+  }
+  function persistCompany() {
+    ['name', 'registration', 'footer'].forEach(function (key) {
+      state.company[key] = clean($('#s-company-' + key).value);
+    });
+    store(K.company, state.company);
+    updatePdfPageStyle();
+    renderPrintDoc(collectForm());
   }
   function testBasecamp() {
     var s = state.settings;
@@ -1422,6 +1495,7 @@
     var draft = load(K.draft, null);
     fillForm(state.demo ? demoReport() : (draft && typeof draft === 'object' ? draft : withDefaults()));
     fillSettings();
+    updatePdfPageStyle();
     renderPrintDoc(collectForm());
     renderPreview();
     renderHistory();
@@ -1512,6 +1586,7 @@
     $('#html-btn').addEventListener('click', function () { downloadHtml(collectForm()); });
     $('#save-warning-history').addEventListener('click', function () { switchTab('history'); });
     window.addEventListener('beforeprint', function () {
+      updatePdfPageStyle();
       renderPrintDoc(currentReportForPrint());
     });
 
@@ -1635,13 +1710,18 @@
     ['account', 'project', 'board', 'token'].forEach(function (key) {
       $('#s-' + key).addEventListener('input', persistSettings);
     });
+    ['name', 'registration', 'footer'].forEach(function (key) {
+      $('#s-company-' + key).addEventListener('input', persistCompany);
+    });
     $('#test-basecamp').addEventListener('click', testBasecamp);
     $('#delete-all').addEventListener('click', function () {
       if (!confirm('Delete ALL saved reports, drafts and settings from this browser? This cannot be undone.')) return;
       try { Object.keys(K).forEach(function (k) { localStorage.removeItem(K[k]); }); } catch (e) { /* no storage */ }
       state.reports = [];
       state.settings = defaultSettings();
+      state.company = defaultCompany();
       fillSettings();
+      updatePdfPageStyle();
       fillForm(withDefaults());
       renderPreview();
       resetSteps();

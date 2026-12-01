@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * post-to-basecamp.mjs — post one saved SNTech daily report to Basecamp.
+ * post-to-basecamp.mjs — post one saved Rafi daily report to Basecamp.
  *
  * Node 18 or newer (global fetch). No dependencies.
  * The access token is read only from BASECAMP_TOKEN; it is never accepted as
@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const API_ROOT = 'https://3.basecampapi.com';
-const USER_AGENT = 'SNTech Daily Report (contact@sn-tec.com)';
+const USER_AGENT = 'Rafi Daily Report (https://rrmanx.github.io/rafi/)';
 const TIMEOUT_MS = 30000;
 
 const USAGE = [
@@ -20,7 +20,7 @@ const USAGE = [
   '  --account   Basecamp account ID',
   '  --project   Project (bucket) ID that contains the message board',
   '  --board     Message board ID',
-  '  --file      A report .json (SPEC section 5) or an exported .md file',
+  '  --file      A report .json or an exported .md file',
   '  --subject   Subject line; derived from the report when omitted',
   '',
   'The OAuth token is read from the BASECAMP_TOKEN environment variable.',

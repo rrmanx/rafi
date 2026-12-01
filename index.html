@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#42B458">
   <title>Rafi — Daily Report</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Meet Rafi — your daily report companion">
+  <meta property="og:description" content="Seven short questions. One clean report. Straight to Basecamp, or a branded PDF.">
+  <meta property="og:image" content="https://rrmanx.github.io/rafi/assets/rafi-cover-social.png">
+  <meta property="og:url" content="https://rrmanx.github.io/rafi/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://rrmanx.github.io/rafi/assets/rafi-cover-social.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="rafi-icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -43,7 +50,7 @@
   <div class="app">
   <header class="site-header">
     <div class="wrap header-inner">
-      <div class="brand" aria-label="Rafi, by SN Technologies">
+      <div class="brand" aria-label="Rafi, daily report companion">
         <span class="brand-mark" aria-hidden="true">
           <svg class="brand-mark-svg" focusable="false" aria-hidden="true"><use href="#rafi-mark"></use></svg>
         </span><span class="brand-name">Rafi</span><span class="brand-divider" aria-hidden="true"></span><span class="header-sub">Daily report</span>
@@ -377,7 +384,7 @@
         <div class="panel-head">
           <div>
             <h1>Settings</h1>
-            <p class="hint">Defaults for new reports, plus optional Basecamp publishing.</p>
+            <p class="hint">Defaults for new reports, optional PDF branding, plus Basecamp publishing.</p>
           </div>
         </div>
         <form id="settings-form">
@@ -393,6 +400,15 @@
             </div>
           </section>
         </form>
+        <section class="form-section">
+          <h2>Company branding (optional)</h2>
+          <p class="hint">Shown on the PDF only. Leave all three empty for a generic Rafi report.</p>
+          <div class="field-grid">
+            <label class="field"><span>Company name</span><input type="text" id="s-company-name" placeholder="Acme Ltd"></label>
+            <label class="field"><span>Registration line</span><input type="text" id="s-company-registration" placeholder="C.R. 123 · VAT 456"></label>
+            <label class="field"><span>Footer note</span><input type="text" id="s-company-footer" placeholder="Optional short note"></label>
+          </div>
+        </section>
         <section class="form-section">
           <h2>Basecamp</h2>
           <p class="hint">Stored only in this browser. The OAuth token is sensitive — do not share this browser profile.</p>
@@ -427,7 +443,7 @@
     </main>
   </div>
 
-  <footer class="site-footer"><div class="wrap">SN Technologies · Daily report · Stored locally on this device</div></footer>
+  <footer class="site-footer"><div class="wrap">Rafi · Daily report · Stored locally on this device</div></footer>
   </div>
 
   <!-- Print-only corporate document. Built by app.js from the report state. -->
@@ -486,7 +502,7 @@
     <div class="repeat-row row-grid cols-2">
       <div class="row-fields">
         <input type="text" class="k-title" aria-label="Link title" placeholder="Title">
-        <input type="text" class="k-url" aria-label="Link URL" inputmode="url" placeholder="https://sn-tec.com">
+        <input type="text" class="k-url" aria-label="Link URL" inputmode="url" placeholder="https://example.com">
       </div>
       <button type="button" class="remove-row" aria-label="Remove link row">×</button>
     </div>

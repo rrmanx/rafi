@@ -1,22 +1,21 @@
-# Rafi — your daily report companion
+# Meet Rafi — your daily report companion
 
-**Open it:** https://rrmanx.github.io/sntech-daily-report/
-**Code:** https://github.com/rrmanx/sntech-daily-report
+![Meet Rafi — your daily report companion](assets/rafi-cover-social.png)
 
-Rafi is a small web app that asks you a few questions about your day, turns your answers into one
-clean record, and sends it to Basecamp or exports it as a branded SN Technologies PDF.
+**Open it:** https://rrmanx.github.io/rafi/
+**Code:** https://github.com/rrmanx/rafi
 
-No login. No install. No training. About two minutes a day.
+Rafi asks you a few questions about your day, turns your answers into one clean record, and sends it to
+Basecamp or exports it as a branded PDF.
 
-![Rafi's first screen: the companion asks one question at a time](docs/screenshots/step-2-talk-with-rafi.png)
+No login. No install required. No training. About two minutes a day.
 
 ---
 
 ## Why it exists
 
-The CEO asked for a daily report that captures everything — training, projects, business development,
-activities, and a plan to develop business. A long form gets abandoned in a week. So Rafi asks one
-question at a time, lets you skip anything that doesn't apply, and produces the record for you.
+Most daily reports die in week two, because they are a long form nobody wants to fill in. Rafi asks one
+question at a time, lets you skip anything that doesn't apply, and writes the record for you.
 
 ---
 
@@ -27,7 +26,7 @@ question at a time, lets you skip anything that doesn't apply, and produces the 
 ![The three-step how-to strip shown on first visit](docs/screenshots/step-1-install.png)
 
 Open the link above in Chrome, Edge or Safari, then:
-- **Chrome / Edge (desktop):** the install icon appears in the address bar — click it. Or menu → *Cast, save and share* → **Install page as app**.
+- **Chrome / Edge (desktop):** click the install icon in the address bar. Or menu → *Cast, save and share* → **Install page as app**.
 - **iPhone / iPad (Safari):** Share → **Add to Home Screen**.
 - **Android (Chrome):** menu → **Add to Home screen**.
 
@@ -50,17 +49,21 @@ Seven short steps, one question at a time:
 | 7 | Review, then save or send |
 
 Every step has **Back**, **Skip** and **Next**. Nothing is compulsory except the date and your name.
-Your draft saves itself as you type, so you can close the tab and come back.
+Your draft saves itself as you type, so you can close the tab and come back. Answered steps collapse into a
+transcript you can scroll back through and edit.
 
 ### 3. Copy to Basecamp or export
 
-![The exported PDF: navy masthead, summary strip, clean project table](docs/screenshots/step-3-export-pdf.png)
+![The exported PDF: neutral masthead, summary strip, clean project table](docs/screenshots/step-3-export-pdf.png)
 
 On any step, the bar at the bottom gives you:
 - **Save draft** — keeps it open for later
-- **Copy for Basecamp** — puts the formatted report on your clipboard; paste it into your project's
-  Message Board as a new message
-- **Export PDF** — prints or saves a branded SN Technologies PDF (A4, navy masthead, CR/VAT footer)
+- **Copy for Basecamp** — puts the formatted report on your clipboard; paste it into a Message Board post
+- **Export PDF** — prints or saves a clean A4 report
+
+The PDF masthead and footer are **yours to set**: open **Settings → Company branding** and add a company name,
+a registration line and a footer note. Leave them empty and the export stays generic — so this repository
+ships clean, and you brand it privately.
 
 ---
 
@@ -77,67 +80,63 @@ On any step, the bar at the bottom gives you:
 
 ## The one rule: a saved report is locked
 
-Once you save, the report is **final**. History entries cannot be edited — that is deliberate, so the
-record is trustworthy across the team. If you made a mistake, you can delete the entry (with a typed
-confirmation) and write it again, or duplicate it as a new draft for a different date.
+Once you save, the report is **final**. History entries cannot be edited — deliberate, so the record stays
+trustworthy. Made a mistake? Delete it with the typed confirmation and rewrite it, or duplicate it as a new
+draft for another date.
 
-One report per person per day. If a report already exists for that date, Rafi will tell you and point
-you to History.
+One report per person per day. If a report already exists for that date, Rafi tells you and points you to History.
 
 ---
 
 ## Dark mode
 
-Rafi follows your operating system by default. Use the sun/moon button in the top-right to cycle
-**auto → light → dark**; the choice is remembered on that device.
+Rafi follows your operating system. The sun/moon button cycles **auto → light → dark** and remembers the
+choice on that device.
 
 ---
 
 ## Where your data lives
 
-Everything is stored in **your browser's local storage** — nothing is sent to a server, and there is no
-account. That means:
+Everything is stored in **your browser's local storage** — no server, no account.
 
-- Your reports live on the machine and browser you used.
+- Reports live on the machine and browser you used.
 - Clearing browser data deletes them.
-- To move or back them up: **Settings → Export JSON**, and **Import JSON** on another machine.
+- Move or back them up with **Settings → Export JSON**, then **Import JSON** elsewhere.
 
-If the company later wants one shared record across devices, that requires a small backend — see
-*Roadmap* below.
+Want one shared record across a team? That needs a small backend — see *Roadmap*.
 
 ---
 
 ## Publishing to Basecamp
 
-**Method 1 — copy and paste (works today, no setup).** Press **Copy for Basecamp**, open your project's
-Message Board, start a new message and paste. Headings, bullets and links survive.
+**Method 1 — copy and paste (works today).** Press **Copy for Basecamp**, open your project's Message Board,
+start a new message and paste. Headings, bullets and links survive.
 
 **Method 2 — direct post (optional, needs a token).** The repo includes `post-to-basecamp.mjs`:
 
 ```bash
-export BASECAMP_TOKEN=...          # see below
+export BASECAMP_TOKEN=...
 node post-to-basecamp.mjs \
-  --account 5217242 \
+  --account <accountId> \
   --project <bucketId> \
   --board <messageBoardId> \
   --file report.json
 ```
 
-To get a token: register an OAuth app at https://launchpad.37signals.com/integrations, authorise it, and
-exchange the returned code for an access token. The script never takes the token as an argument and never
-prints it; run it with no arguments to see the full instructions.
+Get a token by registering an OAuth app at https://launchpad.37signals.com/integrations, authorising it, and
+exchanging the returned code. The script reads the token only from the environment, never prints it, and prints
+full instructions when run with no arguments.
 
-The script posts to
-`https://3.basecampapi.com/{account}/buckets/{project}/message_boards/{board}/messages.json`.
+It posts to `https://3.basecampapi.com/{account}/buckets/{project}/message_boards/{board}/messages.json`.
 
-> Tip: turn on a Basecamp **Automatic Check-in** at 16:30 asking "Did you send your Rafi report?" — it is
-> the nudge that keeps a daily habit alive.
+> Tip: a Basecamp **Automatic Check-in** at 16:30 asking "Did you send your Rafi report?" is the nudge that
+> keeps a daily habit alive.
 
 ---
 
 ## For developers
 
-No frameworks, no build step, no dependencies. Plain HTML, CSS and JavaScript.
+No frameworks, no build step, no dependencies — plain HTML, CSS and JavaScript.
 
 ```
 index.html              the app
@@ -145,22 +144,22 @@ styles.css              all styling (light + dark)
 app.js                  all logic
 manifest.webmanifest    installable-app metadata
 icon-192.png / icon-512.png / rafi-icon.svg
+assets/rafi-cover-social.png   social + README cover
 post-to-basecamp.mjs    optional Node CLI (Node 18+, built-ins only)
 Sample-Daily-Report.pdf a filled example of the PDF export
-SPEC.md / DESIGN*.md / FEATURES*.md   the build specs
 ```
 
-Run it locally by opening `index.html` — that is all. `?demo=1` fills a sample report so you can see the
-PDF and the copy output without typing anything.
+Open `index.html` to run it. `?demo=1` fills a sample report so you can see the PDF and the copy output without
+typing anything.
 
-**Deploying:** GitHub Pages serves `main` at the URL at the top. Any static host works (Netlify Drop,
-Cloudflare Pages, or a folder on the company web host) — just upload the files.
+**Deploying:** GitHub Pages serves `main` at the URL above. Any static host works — Netlify Drop, Cloudflare
+Pages, or a folder on your own web host.
 
 ---
 
 ## Roadmap
 
-- Shared record across the team (needs a small backend or a Basecamp-first storage model)
+- Shared record across a team (needs a small backend)
 - Weekly summary auto-posted to Basecamp
 - Attachments (photos from site visits)
 - Arabic interface
@@ -170,8 +169,9 @@ Cloudflare Pages, or a folder on the company web host) — just upload the files
 ## Known limitations
 
 - One device per person; reports do not sync between devices (export/import to move them).
-- Installation as an app requires the HTTPS URL — it works from a local file too, but the browser will not
-  offer "Install".
-- The PDF is produced by the browser's print dialog, so choose "Save as PDF" in the print sheet.
+- Installing as an app requires the HTTPS URL. It also runs from a local file, but the browser will not offer "Install".
+- The PDF is produced by the browser's print dialog — choose "Save as PDF" in the print sheet.
 
-Built for SN Technologies · C.R. 2052100929 · VAT 3108809572 00003
+## License
+
+MIT — see [LICENSE](LICENSE).

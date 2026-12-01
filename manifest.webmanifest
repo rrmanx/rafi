@@ -1,7 +1,7 @@
 {
-  "name": "Rafi — SNTech Daily Report",
+  "name": "Rafi — Daily Report",
   "short_name": "Rafi",
-  "description": "Your daily report companion. Answer a few questions, then send it to Basecamp or export a branded PDF.",
+  "description": "Your daily report companion. Answer a few questions, then send it to Basecamp or export a PDF.",
   "theme_color": "#42B458",
   "background_color": "#FBFAF7",
   "display": "standalone",
