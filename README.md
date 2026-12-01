@@ -8,6 +8,8 @@ clean record, and sends it to Basecamp or exports it as a branded SN Technologie
 
 No login. No install. No training. About two minutes a day.
 
+![Rafi's first screen: the companion asks one question at a time](docs/screenshots/step-2-talk-with-rafi.png)
+
 ---
 
 ## Why it exists
@@ -21,6 +23,9 @@ question at a time, lets you skip anything that doesn't apply, and produces the 
 ## Use it in three steps
 
 ### 1. Add to your desktop
+
+![The three-step how-to strip shown on first visit](docs/screenshots/step-1-install.png)
+
 Open the link above in Chrome, Edge or Safari, then:
 - **Chrome / Edge (desktop):** the install icon appears in the address bar — click it. Or menu → *Cast, save and share* → **Install page as app**.
 - **iPhone / iPad (Safari):** Share → **Add to Home Screen**.
@@ -29,6 +34,9 @@ Open the link above in Chrome, Edge or Safari, then:
 It then opens in its own window with the Rafi icon, like a normal app.
 
 ### 2. Talk with Rafi
+
+![Rafi asking the first question, with the step rail and the live Basecamp preview](docs/screenshots/step-2-talk-with-rafi.png)
+
 Seven short steps, one question at a time:
 
 | Step | What Rafi asks |
@@ -45,6 +53,9 @@ Every step has **Back**, **Skip** and **Next**. Nothing is compulsory except the
 Your draft saves itself as you type, so you can close the tab and come back.
 
 ### 3. Copy to Basecamp or export
+
+![The exported PDF: navy masthead, summary strip, clean project table](docs/screenshots/step-3-export-pdf.png)
+
 On any step, the bar at the bottom gives you:
 - **Save draft** — keeps it open for later
 - **Copy for Basecamp** — puts the formatted report on your clipboard; paste it into your project's

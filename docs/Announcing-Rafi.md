@@ -3,6 +3,11 @@
 Copy everything inside the block below into your Basecamp Message Board, or send it as an email.
 Two links to check before you post: the live app and the repo.
 
+**Attach these three screenshots to the post** (they are in `docs/screenshots/`):
+- `step-1-install.png` — the three-step how-to strip people see first
+- `step-2-talk-with-rafi.png` — Rafi asking the first question
+- `step-3-export-pdf.png` — the branded PDF it produces
+
 - App: https://rrmanx.github.io/sntech-daily-report/
 - Code: https://github.com/rrmanx/sntech-daily-report
 
